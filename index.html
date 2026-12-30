@@ -5,204 +5,443 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gold Profit</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#024e6e">
+<meta name="theme-color" content="#00463c">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#a5ddfe,#012a3e);--ink:light-dark(#012333,#e5f4fe);--soft:light-dark(#204e66,#a5c0cf);--box:light-dark(#d3eefe,#003a54);--line:light-dark(#5e8da7,#587787);--accent:light-dark(#024e6e,#85d2fe);--on:light-dark(#fff,#012a3e);--track:light-dark(#83b6d3,#3a5d6e)}
+:root{color-scheme:light dark;
+--field:#00463c;--onfield:#fff;--fieldsoft:#b9d8d0;--signal:#e6f5c8;
+--bg:light-dark(#fff,#071b18);--card:light-dark(#fff,#0f2a25);--ink:light-dark(#10231f,#eaf4f1);--soft:light-dark(#526660,#a3bab4);
+--line:light-dark(#dbe4e1,#24443d);--tint:light-dark(#f1f6f4,#16362f);
+--up:light-dark(#00826a,#23a287);--down:light-dark(#c93a32,#e4604f);--uptext:light-dark(#076453,#5cc9b0);--downtext:light-dark(#b2322a,#f39184);
+--go:light-dark(#00463c,#e6f5c8);--ongo:light-dark(#fff,#00352d)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Roboto,system-ui,sans-serif}
-main{max-width:520px;margin:auto;padding:20px 16px 48px}
-h1,h2,p{margin:0}h1{font-size:17px;font-weight:500;color:var(--soft)}h2{font-size:18px;margin-bottom:12px}
-.top,.row,.pair{display:flex;gap:12px;align-items:center}.top{justify-content:space-between}
-#total{font-size:48px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.soft{color:var(--soft);font-size:14px}
-.lane{position:relative;height:36px;margin:16px 18px 2px}
-.lane i{position:absolute;top:12px;height:12px;left:-18px;right:-18px;border-radius:6px;background:var(--track)}
-.lane u{position:absolute;left:50%;top:4px;width:6px;height:28px;margin-left:-3px;border-radius:3px;background:var(--ink)}
-.lane b{position:absolute;top:0;width:36px;height:36px;margin-left:-18px;border-radius:50%;background:var(--accent);border:8px solid var(--accent);box-shadow:inset 0 0 0 3px var(--on)}
-.ends{display:flex;justify-content:space-between}
-section{background:var(--box);border-radius:16px;padding:16px;margin-top:16px}
-.pair>*{flex:1}.pair strong{display:block;font-size:20px;font-variant-numeric:tabular-nums}
-label{display:block;font-size:14px;color:var(--soft)}
-input,select{width:100%;height:48px;margin-top:4px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
-button,.file{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:22px;background:none;color:var(--ink);font:500 15px Roboto,system-ui,sans-serif;cursor:pointer}
-.main{width:100%;min-height:48px;margin-top:12px;border:0;background:var(--accent);color:var(--on)}
-:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-form .err{font-weight:600;min-height:0}form .err:not(:empty){margin-top:10px}
-ul{list-style:none;margin:0;padding:0}li{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--track)}li:first-child{border:0}
-li div{flex:1}li strong{font-variant-numeric:tabular-nums}li button{padding:0;width:44px;border:0;font-size:22px}
-.file{display:inline-flex;align-items:center;margin:0}.file:focus-within{outline:3px solid var(--accent)}.file input{position:absolute;opacity:0;width:1px;height:1px}
-#undo{margin-top:12px}[hidden]{display:none!important}
-.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,p,dl,dd{margin:0}h1,h2,.big{font-family:"Inter Tight",Inter,system-ui,sans-serif}
+h2{font-size:20px;line-height:1.2}
+.wrap{max-width:1120px;margin:auto;padding-inline:20px}
+.soft{color:var(--soft);font-size:14px}.num{font-variant-numeric:tabular-nums}
+.up{color:var(--uptext)}.down{color:var(--downtext)}
+button,.file{min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:600 15px Inter,system-ui,sans-serif;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+.go{background:var(--go);border-color:var(--go);color:var(--ongo)}
+:focus-visible{outline:3px solid var(--up);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+header{background:var(--field);color:var(--onfield)}
+.bar{display:flex;align-items:center;gap:12px;padding-block:16px}
+.bar svg{width:34px;height:34px}
+.bar h1{font-size:19px;flex:1}
+header button{background:none;border-color:#4f8579;color:var(--onfield)}header .go{background:var(--signal);border-color:var(--signal);color:#00352d}
+header :focus-visible{outline-color:var(--signal)}
+.lead{display:grid;gap:24px;padding-block:20px 32px}
+.lead p,.lead dt{color:var(--fieldsoft)}
+.lead .big{font-size:clamp(42px,12vw,68px);font-weight:700;line-height:1.05;letter-spacing:-.02em;color:var(--onfield);overflow-wrap:anywhere;margin-block:4px 6px}
+.lead .pct{color:var(--onfield);font-weight:500}
+.prices{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;align-self:end;border-top:1px solid #2f6d61;padding-top:16px}
+.prices dt{font-size:14px}.prices dd{font:600 24px/1.2 "Inter Tight",Inter,sans-serif}
+.prices .note{grid-column:1/-1;font-size:14px;margin-top:6px}.prices button{grid-column:1/-1;margin-top:10px;justify-self:start}
+@media(min-width:800px){.lead{grid-template-columns:1.5fr 1fr;gap:48px;padding-block:32px 44px}.prices{border-top:0;border-left:1px solid #2f6d61;padding:0 0 0 32px}}
+
+.stats{display:grid;grid-template-columns:repeat(2,1fr);border-bottom:1px solid var(--line)}
+.stats div{padding:18px 0}.stats dt{font-size:14px;color:var(--soft)}.stats dd{font:600 21px/1.3 "Inter Tight",Inter,sans-serif}
+.stats small{display:block;font:400 14px Inter,sans-serif;color:var(--soft)}
+@media(min-width:800px){.stats{grid-template-columns:repeat(4,1fr)}.stats div{padding:22px 0}}
+
+.block{padding-block:32px;border-bottom:1px solid var(--line)}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.seg{display:flex;background:var(--tint);border-radius:8px;padding:3px}
+.seg button{flex:1 0 auto;min-height:40px;padding:0 12px;border:0;border-radius:6px;background:none;color:var(--soft);font-weight:500;font-size:14px;white-space:nowrap}
+.seg [aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 3px #0003}
+#periods{width:100%}@media(min-width:800px){#periods{max-width:440px}}
+.sum{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;margin-bottom:8px}.sum strong{font:600 22px "Inter Tight",Inter,sans-serif}
+#plot{position:relative;height:300px;touch-action:pan-y}#plot svg{display:block;width:100%;height:100%;overflow:visible}
+#plot text{fill:var(--soft);font:13px Inter,sans-serif;font-variant-numeric:tabular-nums}
+#empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;background:var(--tint);border-radius:8px;color:var(--soft)}
+#tip{position:absolute;top:0;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13px;line-height:1.5;box-shadow:0 4px 14px #0002;white-space:nowrap}#tip strong{display:block;font-size:16px}
+.key{display:flex;gap:18px;margin-top:10px}.key span{display:inline-flex;align-items:center;gap:7px}.key svg{width:12px;height:12px}
+details{margin-top:14px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500;font-size:14px}
+summary::before{content:"+";width:18px;font-weight:600}[open]>summary::before{content:"–"}
+.scroll{max-height:320px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}th{font-weight:500;font-size:14px;color:var(--soft);text-align:left}
+th,td{padding:12px 12px 12px 0;border-bottom:1px solid var(--line)}.r{text-align:right}
+td .act{min-height:40px;padding:0 10px;border:0;background:none;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.tag{display:inline-block;padding:2px 9px;border-radius:5px;background:var(--tint);font-weight:600;font-size:14px}.tag.sale{background:var(--go);color:var(--ongo)}
+#undo{margin-top:16px}
+@media(max-width:700px){#log thead{display:none}#log tr{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:14px 0;border-bottom:1px solid var(--line)}#log td{border:0;padding:0;text-align:left}#log .r2{text-align:right}#log .acts{grid-column:1/-1;margin-left:-10px}#log .per{color:var(--soft);font-size:14px}}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.file{display:inline-flex;align-items:center}.file:focus-within{outline:3px solid var(--up);outline-offset:2px}.file input{position:absolute;opacity:0;width:1px;height:1px}
+footer{padding-block:24px 48px}footer a{color:inherit}
+
+dialog{width:min(480px,100%);max-height:100dvh;border:0;border-radius:14px;padding:24px;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#001a16b3}
+@media(max-width:560px){dialog{max-width:none;margin:auto 0 0;border-radius:18px 18px 0 0;padding:22px 20px 28px}}
+dialog h2{margin-bottom:16px}dialog .seg{margin-bottom:16px}
+label{display:block;font-size:14px;font-weight:500;margin-bottom:14px}
+input,select{display:block;width:100%;height:48px;margin-top:6px;padding:0 12px;border:1px solid light-dark(#8fa39d,#54776f);border-radius:8px;background:var(--bg);color:var(--ink);font:400 16px Inter,system-ui,sans-serif}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.calc{background:var(--tint);border-radius:8px;padding:12px 14px;font-size:15px;min-height:48px}
+.err{color:var(--downtext);font-weight:600;font-size:15px}.err:not(:empty){margin-top:12px}
+.end{display:flex;gap:10px;margin-top:18px}.end button{flex:1}
+#all{min-height:40px;margin:-6px 0 14px}
 </style>
 </head>
 <body>
-<main>
-  <div class="top"><h1 id="title">Gold price</h1><button id="refresh" type="button">Refresh</button></div>
-  <p id="total">Loading</p>
-  <p class="soft" id="meta"></p>
-  <div id="road"><div class="lane"><i></i><u></u><b id="coin"></b></div><div class="ends soft"><span>Loss</span><span id="avg"></span><span>Profit</span></div></div>
-  <p class="soft" id="status" role="status"></p>
+<header>
+  <div class="wrap">
+    <div class="bar"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="17" fill="#f2cf63"/><circle cx="17" cy="17" r="13" fill="none" stroke="#8f6a00" stroke-width="1.6"/><path d="M10.5 20.5L15 16L18.5 19L23.5 12.5" fill="none" stroke="#8f6a00" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><h1>Gold Profit</h1><button id="refresh" type="button">Refresh</button></div>
+    <div class="lead">
+      <div>
+        <p id="title">Total profit or loss</p>
+        <p class="big num" id="total">Loading</p>
+        <p class="pct" id="meta"></p>
+        <button class="go" id="open" type="button" style="margin-top:20px">Add purchase or sale</button>
+      </div>
+      <dl class="prices">
+        <dt id="buyname">Buy, 1 g</dt><dt id="sellname">Sell, 1 g</dt><dd class="num" id="buy">–</dd><dd class="num" id="sell">–</dd>
+        <p class="note" id="source" role="status"></p>
+        <button id="opentng" type="button">Update Touch 'n Go price</button>
+      </dl>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <dl class="stats num">
+    <div><dt>Gold held</dt><dd id="held">–</dd><small id="avg"></small></div>
+    <div><dt>Value now</dt><dd id="value">–</dd><small id="cost"></small></div>
+    <div><dt>Gain on gold held</dt><dd id="unreal">–</dd><small id="unrealpct"></small></div>
+    <div><dt>Gain from sales</dt><dd id="real">–</dd><small id="sold"></small></div>
+  </dl>
 
-  <section>
-    <h2>Price for 1 gram</h2>
-    <div class="pair"><p class="soft"><span id="buyname">Buy</span><strong id="buy">–</strong></p><p class="soft"><span id="sellname">Sell</span><strong id="sell">–</strong></p></div>
-    <p class="soft" id="source" style="margin-top:8px"></p>
+  <section class="block" aria-labelledby="charth">
+    <div class="head"><h2 id="charth">Performance</h2><div class="seg" id="views"><button type="button" data-v="pl">Profit or loss</button><button type="button" data-v="price">Gold price</button></div></div>
+    <div class="seg" id="periods" style="margin-bottom:18px"></div>
+    <p class="sum"><strong class="num" id="change"></strong><span class="soft" id="changenote"></span></p>
+    <div id="plot" tabindex="0" role="img" aria-label="Chart"><div id="empty"></div><div id="tip" hidden></div></div>
+    <p class="key soft" id="key"><span><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.5" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/></svg>Purchase</span><span><svg viewBox="0 0 12 12"><path d="M6 0L12 6L6 12L0 6Z" fill="var(--ink)"/></svg>Sale</span></p>
+    <p class="soft" id="basis" style="margin-top:10px"></p>
+    <details id="tablebox"><summary>Show the figures as a table</summary><div class="scroll"><table class="num"><thead><tr><th>Date</th><th class="r" id="colname"></th></tr></thead><tbody id="figures"></tbody></table></div></details>
   </section>
 
-  <section>
-    <h2>Add a purchase</h2>
-    <form id="addform" novalidate>
-      <div class="pair"><label>I bought by<select id="mode"><option value="g">Grams</option><option value="rm">RM amount</option></select></label><label><span id="amountname">Grams</span><input id="amount" inputmode="decimal" autocomplete="off" placeholder="2"></label></div>
-      <div class="pair" style="margin-top:12px"><label>Price per gram, RM<input id="price" inputmode="decimal" autocomplete="off" placeholder="480"></label><label>Date<input id="date" type="date"></label></div>
-      <p class="err" role="alert"></p>
-      <button class="main">Add purchase</button>
-    </form>
-  </section>
-
-  <section>
-    <h2>My purchases</h2>
-    <p class="soft" id="none">Nothing added yet.</p>
-    <div class="pair" id="sums"><p class="soft">Gold<strong id="grams"></strong></p><p class="soft">Paid<strong id="paid"></strong></p><p class="soft">Worth<strong id="worth"></strong></p></div>
-    <ul id="list"></ul>
+  <section class="block">
+    <div class="head"><h2>Purchases and sales</h2></div>
+    <p class="soft" id="none">Nothing recorded yet. Add your first purchase to see your profit or loss.</p>
+    <table id="log" class="num"><thead><tr><th>Type</th><th>Date</th><th>Gold</th><th>Per gram</th><th>Total</th><th>Result</th><th></th></tr></thead><tbody id="rows"></tbody></table>
     <button id="undo" type="button" hidden>Undo remove</button>
+    <p class="err" id="logerr" role="alert"></p>
+    <p class="soft" id="method" style="margin-top:14px">Gain from a sale is the money received less the average price you had paid for that gold.</p>
   </section>
 
-  <section>
-    <h2>Touch 'n Go price now</h2>
-    <p class="soft" style="margin-bottom:12px">Copy both prices from e-Mas in your eWallet. They then move with the world gold price until you enter them again.</p>
-    <form id="tngform" novalidate>
-      <div class="pair"><label>Buy, RM<input id="tbuy" inputmode="decimal" autocomplete="off" placeholder="482"></label><label>Sell, RM<input id="tsell" inputmode="decimal" autocomplete="off" placeholder="470"></label></div>
-      <p class="err" role="alert"></p>
-      <button class="main">Save prices</button>
-    </form>
-    <button id="cleartng" type="button" style="margin-top:12px" hidden>Use world price only</button>
-  </section>
-
-  <section>
+  <section class="block" style="border:0">
     <h2>Backup</h2>
-    <p class="soft">Your purchases are stored only in this browser. Save a copy so you can restore them.</p>
-    <div class="tools"><button id="save" type="button">Save a copy</button><label class="file" style="color:inherit">Restore a copy<input id="load" type="file" accept=".json,application/json"></label></div>
-    <p class="soft" id="backupmsg" role="status" style="margin-top:8px"></p>
+    <p class="soft" style="margin-top:6px">Your records are stored only in this browser. Save a copy regularly so you can restore them.</p>
+    <div class="tools"><button id="save" type="button">Save a copy</button><label class="file" style="margin:0">Restore a copy<input id="load" type="file" accept=".json,application/json"></label></div>
+    <p class="soft" id="backupmsg" role="status" style="margin-top:10px"></p>
   </section>
-  <p class="soft" style="margin-top:16px">World price from <a href="https://xaus.com" style="color:inherit">xaus.com</a>, or AGUM as a backup. Estimates only.</p>
 </main>
+<footer class="wrap soft">World gold prices from <a href="https://xaus.com">XAUS</a>, exchange rates from <a href="https://frankfurter.dev">Frankfurter</a>, with AGUM as a backup. Figures are estimates and leave out fees. Not connected to Touch 'n Go.</footer>
+
+<dialog id="trade" aria-labelledby="tradeh">
+  <form id="tradeform" novalidate>
+    <h2 id="tradeh">Add purchase or sale</h2>
+    <div class="seg" id="kind"><button type="button" data-k="buy">I bought gold</button><button type="button" data-k="sell">I sold gold</button></div>
+    <label>What do you know?<select id="mode"><option value="tg">Total RM and grams</option><option value="pg">Price per gram and grams</option><option value="tp">Total RM and price per gram</option></select></label>
+    <div class="two"><label id="ltotal"><span id="totalname">Total paid, RM</span><input id="ftotal" inputmode="decimal" autocomplete="off" placeholder="250"></label><label id="lprice">Price per gram, RM<input id="fprice" inputmode="decimal" autocomplete="off" placeholder="480"></label><label id="lgrams">Grams<input id="fgrams" inputmode="decimal" autocomplete="off" placeholder="0.5"></label></div>
+    <button type="button" id="all"></button>
+    <label>Date<input id="fdate" type="date"></label>
+    <p class="calc num" id="calc" aria-live="polite"></p>
+    <p class="err" role="alert"></p>
+    <div class="end"><button type="button" data-close>Cancel</button><button class="go" id="submit">Save</button></div>
+  </form>
+</dialog>
+<dialog id="tng" aria-labelledby="tngh">
+  <form id="tngform" novalidate>
+    <h2 id="tngh">Touch 'n Go price now</h2>
+    <p class="soft" style="margin-bottom:16px">Copy both prices from e-Mas in your eWallet. They then move with the world gold price until you enter them again.</p>
+    <div class="two"><label>Buy, RM per gram<input id="tbuy" inputmode="decimal" autocomplete="off" placeholder="482"></label><label>Sell, RM per gram<input id="tsell" inputmode="decimal" autocomplete="off" placeholder="470"></label></div>
+    <button type="button" id="cleartng">Use world price only</button>
+    <p class="err" role="alert"></p>
+    <div class="end"><button type="button" data-close>Cancel</button><button class="go">Save</button></div>
+  </form>
+</dialog>
+
 <script>
 {
-const $ = id => document.getElementById(id), KEY = "gold-profit-v1";
-const WORLD = "https://xaus.com/api/v1/spot?currency=MYR&unit=gram&compact=1", BACKUP = "https://price-api.agumgroup.com/api/prices/MYR";
+const $ = id => document.getElementById(id), KEY = "gold-profit-v2", OLD = "gold-profit-v1", HIST = "gold-profit-history", OZ = 31.1034768, DAY = 864e5;
+const XAUS = "https://xaus.com/api/v1/", FX = "https://api.frankfurter.dev/v1/", AGUM = "https://price-api.agumgroup.com/api/prices/MYR";
+const PERIODS = [["1W", 7], ["1M", 30], ["3M", 91], ["6M", 182], ["1Y", 365], ["All", 0]];
+
+// Formats
 const fmt = (v, a = 2, b = a) => v.toLocaleString("en-MY", { minimumFractionDigits: a, maximumFractionDigits: b });
-const signed = v => (v < 0 ? "−" : "+") + fmt(Math.abs(v));
-const when = t => new Date(t).toLocaleString("en-MY", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
-const today = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, "0")).join("-"); };
-const number = id => { const t = $(id).value.replace(/,(?=\d{3}(\D|$))/g, "").replace(/^\s*rm/i, "").trim(); return /^(\d+\.?\d*|\.\d+)$/.test(t) ? Number(t) : NaN; };
+const rm = v => "RM " + fmt(v);
+const near0 = v => Math.abs(v) < 0.005;
+const signed = v => (near0(v) ? "" : v < 0 ? "−" : "+") + "RM " + fmt(Math.abs(v));
+const pctOf = v => (v < 0 ? "−" : "+") + fmt(Math.abs(v * 100), 1) + "%";
+const tone = (el, v) => { el.classList.toggle("up", v >= 0.005); el.classList.toggle("down", v <= -0.005); };
+const iso = d => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, "0")).join("-");
+const today = () => iso(new Date());
+const ms = d => Date.parse(d + "T00:00Z");
+const nice = (d, o = { day: "numeric", month: "short", year: "numeric" }) => new Date(ms(d)).toLocaleDateString("en-MY", { ...o, timeZone: "UTC" });
+const clock = t => new Date(t).toLocaleString("en-MY", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 const pos = v => Number.isFinite(v) && v > 0;
+const isDay = d => /^\d{4}-\d\d-\d\d$/.test(d) && ms(d) > 0;
+const number = id => { const t = $(id).value.replace(/^\s*rm/i, "").replace(/\s*g\s*$/i, "").replace(/,(?=\d{3}(\D|$))/g, "").trim(); return /^(\d+\.?\d*|\.\d+)$/.test(t) ? Number(t) : NaN; };
+const node = (tag, text, cls) => { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; };
 
-// Take only what has the right form, from storage and from a backup file alike.
-const clean = d => ({
-  buys: (Array.isArray(d?.buys) ? d.buys : []).filter(b => b && pos(b.g) && pos(b.p)).map((b, i) => ({ id: i + 1, g: b.g, p: b.p, date: /^\d{4}-\d\d-\d\d$/.test(b.date) ? b.date : "" })),
-  tng: d?.tng && pos(d.tng.buy) && pos(d.tng.sell) && pos(d.tng.at) ? { buy: d.tng.buy, sell: d.tng.sell, at: d.tng.at, rm: pos(d.tng.rm) ? d.tng.rm : null, from: String(d.tng.from ?? "") } : null,
-  world: d?.world && pos(d.world.rm) && pos(d.world.at) ? { rm: d.world.rm, at: d.world.at, from: String(d.world.from) } : null,
-});
-let s, gone = null, busy = false;
-try { s = clean(JSON.parse(localStorage.getItem(KEY))); } catch { s = clean(null); }
-let next = s.buys.length + 1;
-const store = () => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { $("backupmsg").textContent = "This browser isn't saving data. Turn off private browsing."; } };
+// Records. Only what has the right form is taken, from storage and from a backup file alike. The first version kept "buys".
+const clean = d => {
+  const old = (Array.isArray(d?.buys) ? d.buys : []).filter(b => b && pos(b.g) && pos(b.p)).map(b => ({ type: "buy", g: b.g, total: b.g * b.p, date: b.date }));
+  const trades = (Array.isArray(d?.trades) ? d.trades : old).filter(t => t && (t.type === "buy" || t.type === "sell") && pos(t.g) && pos(t.total)).map((t, i) => ({ id: i + 1, type: t.type, g: t.g, total: t.total, date: isDay(t.date) ? t.date : today() }));
+  const w = d?.world, n = d?.tng;
+  return { trades, tng: n && pos(n.buy) && pos(n.sell) && pos(n.at) ? { buy: n.buy, sell: n.sell, at: n.at, rm: pos(n.rm) ? n.rm : null, from: String(n.from ?? "") } : null, world: w && pos(w.rm) && pos(w.at) ? { rm: w.rm, at: w.at, from: String(w.from), usd: pos(w.usd) ? w.usd : null } : null };
+};
+const readKey = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+let s = clean(readKey(KEY) ?? readKey(OLD)), hist = readKey(HIST), next = s.trades.length + 1;
+if (!Array.isArray(hist?.rows) || !hist.rows.every(r => isDay(r[0]) && pos(r[1]))) hist = null;
+let gone = null, busy = false, trouble = "", histBusy = false, histTrouble = false, view = "pl", period = "3M", kind = "buy", editing = null, points = [], geo = null;
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { $("backupmsg").textContent = "This browser isn't saving your records. Turn off private browsing."; } };
 
+const inOrder = list => [...list].sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.type !== b.type ? (a.type === "buy" ? -1 : 1) : a.id - b.id);
+// Average cost. bad: the first sale of more gold than was held on its day.
+const ledger = list => {
+  const o = { g: 0, cost: 0, real: 0, soldg: 0, bought: 0, gain: new Map(), bad: null };
+  for (const t of inOrder(list)) {
+    if (t.type === "buy") { o.g += t.g; o.cost += t.total; o.bought += t.total; continue; }
+    if (t.g > o.g + 1e-6) { o.bad ??= { t, held: o.g }; continue; }
+    const part = o.cost * Math.min(1, t.g / o.g), gain = t.total - part;
+    o.gain.set(t.id, gain); o.real += gain; o.soldg += t.g; o.g -= t.g; o.cost -= part;
+    if (o.g < 1e-6) o.g = o.cost = 0;
+  }
+  return o;
+};
 const priceNow = () => {
   if (!s.tng) return s.world ? { buy: s.world.rm, sell: s.world.rm } : null;
-  // The two services differ a little, so a typed price moves only with the service it was typed against.
+  // Services differ a little, so a typed price moves only with the service it was typed against.
   const by = s.world && s.tng.rm && s.tng.from === s.world.from ? s.world.rm / s.tng.rm : 1;
   return { buy: s.tng.buy * by, sell: s.tng.sell * by };
 };
 
-const draw = () => {
-  const p = priceNow(), own = s.buys.length > 0, g = s.buys.reduce((t, b) => t + b.g, 0), paid = s.buys.reduce((t, b) => t + b.g * b.p, 0);
-  const gain = p ? g * p.sell - paid : 0, pct = own ? gain / paid : 0, name = !s.tng ? "world price" : "Touch 'n Go price";
-  $("title").textContent = own && p ? (gain < 0 ? "Gold loss" : "Gold profit") : "Gold price, 1 gram";
-  $("total").textContent = !p ? (busy ? "Loading" : "No price") : "RM " + fmt(own ? Math.abs(gain) : p.sell);
-  $("meta").textContent = !p ? "" : own ? signed(pct * 100) + "% at the " + name : "At the " + name;
-  $("road").hidden = !own || !p;
-  $("coin").style.left = 50 + (pct / Math.max(0.1, Math.abs(pct) * 1.25)) * 50 + "%";
-  $("avg").textContent = own ? "Paid " + fmt(paid / g) : "";
-  $("buyname").textContent = s.tng ? "Buy" : "World price"; $("sellname").textContent = s.tng ? "Sell" : "Touch 'n Go";
-  $("buy").textContent = p ? fmt(p.buy) : "–"; $("sell").textContent = s.tng ? fmt(p.sell) : "Not set";
-  $("source").textContent = [s.tng ? "Touch 'n Go prices entered " + when(s.tng.at) + ", moved with the world price since." : "", s.world ? "World price RM " + fmt(s.world.rm) + ", " + when(s.world.at) + "." : ""].filter(Boolean).join(" ");
-  $("cleartng").hidden = !s.tng;
-  $("none").hidden = own; $("sums").hidden = !own;
-  $("grams").textContent = fmt(g, 0, 4) + " g"; $("paid").textContent = fmt(paid); $("worth").textContent = p ? fmt(g * p.sell) : "–";
-  $("undo").hidden = !gone;
-  $("list").replaceChildren(...s.buys.map(b => {
-    const li = document.createElement("li"), box = document.createElement("div"), a = document.createElement("div"), d = document.createElement("div"), v = document.createElement("strong"), x = document.createElement("button");
-    a.textContent = fmt(b.g, 0, 4) + " g at RM " + fmt(b.p);
-    d.className = "soft"; d.textContent = b.date ? new Date(b.date + "T12:00").toLocaleDateString("en-MY", { day: "numeric", month: "short", year: "numeric" }) : "";
-    v.textContent = p ? signed(b.g * (p.sell - b.p)) : "";
-    x.type = "button"; x.textContent = "×"; x.setAttribute("aria-label", "Remove " + a.textContent);
-    x.onclick = () => { gone = { i: s.buys.indexOf(b), b }; s.buys = s.buys.filter(o => o !== b); store(); draw(); };
-    box.append(a, d); li.append(box, v, x); return li;
-  }));
-};
-
-const json = async url => { const r = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(12000) }); if (!r.ok) throw new Error(r.status); return r.json(); };
+// Prices
+const json = async url => { const r = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(15000) }); if (!r.ok) throw new Error(r.status); return r.json(); };
 // A gram costs hundreds of ringgit and an ounce over ten thousand, so the limit keeps an ounce price out.
 const perGram = v => { if (!(v > 100 && v < 3000)) throw new Error("odd price"); return v; };
-const spot = async () => {
-  const j = await json(WORLD), x = j.xau, at = Date.parse(j.price_as_of);
-  if (x?.currency !== "MYR" || x.unit !== "gram" || j.data_state?.status === "unavailable") throw new Error("no price");
-  return { rm: perGram(Number(x.price)), from: "xaus", at: at > 0 ? at : Date.now() };
-};
-const spare = async () => {
-  const g = (await json(BACKUP)).data?.find(d => d.metal === "gold" && d.unit === "gram" && d.currency === "MYR");
-  return { rm: perGram((Number(g?.weBuy) + Number(g?.weSell)) / 2), from: "agum", at: Date.now() };
-};
+const SOURCES = [
+  async () => { const j = await json(XAUS + "spot?currency=MYR&unit=gram&compact=1"), x = j.xau, at = Date.parse(j.price_as_of);
+    if (x?.currency !== "MYR" || x.unit !== "gram" || j.data_state?.status === "unavailable") throw new Error("no price");
+    return { rm: perGram(Number(x.price)), from: "xaus", at: at > 0 ? at : Date.now(), usd: Number(j.spot_usd_oz) || null }; },
+  async () => { const [j, f] = await Promise.all([json(XAUS + "spot?compact=1"), json(FX + "latest?base=USD&symbols=MYR")]), at = Date.parse(j.price_as_of), usd = Number(j.spot_usd_oz);
+    return { rm: perGram(usd / OZ * Number(f.rates?.MYR)), from: "xaus-usd", at: at > 0 ? at : Date.now(), usd }; },
+  async () => { const g = (await json(AGUM)).data?.find(d => d.metal === "gold" && d.unit === "gram" && d.currency === "MYR");
+    return { rm: perGram((Number(g?.weBuy) + Number(g?.weSell)) / 2), from: "agum", at: Date.now(), usd: null }; },
+];
 const refresh = async () => {
   if (busy) return;
-  busy = true; $("refresh").disabled = true; $("status").textContent = "Checking the price"; if (!s.world) draw();
-  try {
-    let w; try { w = await spot(); } catch { w = await spare(); }
-    s.world = w; if (s.tng && !s.tng.rm) Object.assign(s.tng, { rm: w.rm, from: w.from });
-    store(); $("status").textContent = "";
-  } catch { $("status").textContent = s.world ? "Couldn't get a new price. Showing the last one." : "Couldn't get the world price. You can still enter the Touch 'n Go price below."; }
+  busy = true; $("refresh").disabled = true;
+  let w = null;
+  for (const get of SOURCES) { try { w = await get(); break; } catch { /* next one */ } }
+  if (w) { s.world = w; if (s.tng && !s.tng.rm) Object.assign(s.tng, { rm: w.rm, from: w.from }); store(); }
+  trouble = w ? "" : s.world ? "Couldn't get a new world price. Showing the last one. " : "Couldn't get the world price. You can still enter the Touch 'n Go price. ";
   busy = false; $("refresh").disabled = false; draw();
+  if (!hist || Date.now() - hist.at > 6 * 36e5) history();
+};
+// Daily closes in US dollars an ounce, turned into RM a gram with the exchange rate of the day.
+const history = async () => {
+  if (histBusy) return;
+  histBusy = true;
+  try {
+    const days = (await json(XAUS + "history?compact=1")).points.filter(p => isDay(p?.d) && pos(p.c)).sort((a, b) => a.d < b.d ? -1 : 1);
+    if (!days.length) throw new Error("no history");
+    let rates = null, flat = false;
+    try { rates = Object.entries((await json(FX + iso(new Date(ms(days[0].d) - 8 * DAY)) + "..?base=USD&symbols=MYR")).rates).filter(r => pos(r[1]?.MYR)).sort((a, b) => a[0] < b[0] ? -1 : 1); } catch { /* today's rate below */ }
+    if (!rates?.length) { if (!s.world?.usd) throw new Error("no rate"); flat = true; rates = [["2000-01-01", { MYR: s.world.rm * OZ / s.world.usd }]]; }
+    let i = 0;
+    const rows = days.map(p => { while (i + 1 < rates.length && rates[i + 1][0] <= p.d) i++; return [p.d, Math.round(p.c / OZ * rates[i][1].MYR * 100) / 100]; });
+    hist = { at: Date.now(), flat, rows }; histTrouble = false;
+    try { localStorage.setItem(HIST, JSON.stringify(hist)); } catch { /* fetched again next time */ }
+  } catch { histTrouble = true; }
+  histBusy = false; draw();
 };
 
-$("refresh").onclick = refresh;
-$("mode").onchange = () => { const rm = $("mode").value === "rm"; $("amountname").textContent = rm ? "RM spent" : "Grams"; $("amount").placeholder = rm ? "100" : "2"; };
-$("addform").onsubmit = e => {
-  e.preventDefault();
-  const n = number("amount"), p = number("price"), err = e.target.querySelector(".err");
-  if (!pos(n)) { err.textContent = "Enter how much you bought, as a number."; $("amount").focus(); return; }
-  if (!(p >= 50 && p <= 20000)) { err.textContent = "Enter the price of 1 gram in RM, such as 480."; $("price").focus(); return; }
-  err.textContent = "";
-  s.buys.unshift({ id: next++, g: Math.round(($("mode").value === "rm" ? n / p : n) * 1e6) / 1e6, p, date: $("date").value });
-  gone = null; $("amount").value = $("price").value = ""; store(); draw();
+// The points of the chart: one for each trading day and each day with a record, the last one at the price now.
+const series = () => {
+  const p = priceNow(), now = today(), list = inOrder(s.trades), rows = (hist?.rows ?? []).filter(r => r[0] < now);
+  if (!p) return [];
+  // The past at the same distance from the world price as the sell price has now, so the line ends on the figure at the top.
+  const k = s.world ? p.sell / s.world.rm : 1, own = view === "pl", first = own ? list[0]?.date : rows[0]?.[0];
+  if (!first) return own ? [] : [{ d: now, v: p.sell, price: p.sell, g: 0 }];
+  const days = [...new Set([...rows.map(r => r[0]), ...(own ? list.map(t => t.date) : []), now])].filter(d => d >= first && d <= now).sort();
+  let i = -1, j = 0, g = 0, cash = 0;
+  const out = [];
+  for (const d of days) {
+    while (i + 1 < rows.length && rows[i + 1][0] <= d) i++;
+    const here = [];
+    while (j < list.length && list[j].date <= d) { const t = list[j++]; g += t.type === "buy" ? t.g : -t.g; cash += t.type === "buy" ? -t.total : t.total; here.push(t.type); }
+    const price = d === now ? p.sell : i >= 0 ? rows[i][1] * k : null;
+    if (price == null) continue;
+    out.push({ d, price, g, v: own ? g * price + cash : price, here });
+  }
+  return out;
 };
+
+const steps = (lo, hi, n) => { const raw = (hi - lo) / n || 1, m = 10 ** Math.floor(Math.log10(raw)), st = [1, 2, 2.5, 5, 10].map(x => x * m).find(x => x >= raw), a = []; for (let v = Math.floor(lo / st) * st; v < hi + st * 0.999; v += st) a.push(Math.abs(v) < st / 1e6 ? 0 : v); return a; };
+const chart = () => {
+  const all = series(), n = PERIODS.find(x => x[0] === period)[1], own = view === "pl", box = $("plot"), from = n ? iso(new Date(Date.now() - n * DAY)) : "0";
+  let a = all.findLastIndex(p => p.d <= from); if (a < 0) a = 0;
+  points = all.slice(a);
+  box.querySelector("svg")?.remove(); $("tip").hidden = true; geo = null;
+  const last = points.at(-1), begun = all.length && all[0].d > from, base = !last ? 0 : own && (begun || !n) ? 0 : points[0].v, diff = last ? last.v - base : 0;
+  for (const b of $("views").children) b.setAttribute("aria-pressed", b.dataset.v === view);
+  for (const b of $("periods").children) b.setAttribute("aria-pressed", b.dataset.p === period);
+  const show = points.length > 1;
+  $("empty").hidden = show; $("tablebox").hidden = !show; $("key").hidden = !own || !show;
+  $("change").textContent = show ? signed(diff) : ""; tone($("change"), diff);
+  $("changenote").textContent = !show ? "" : (own ? "" : pctOf(diff / base) + " ") + (begun || !n ? "since " + nice(points[0].d) : "over " + { "1W": "1 week", "1M": "1 month", "3M": "3 months", "6M": "6 months", "1Y": "1 year" }[period]);
+  $("basis").textContent = !show ? "" : (own ? "Includes gold you hold and gold you sold. " : "Sell price for 1 gram. ") + "Past days are estimates from daily world prices" + (hist?.flat ? ", at today's exchange rate." : ".");
+  if (!show) { $("empty").textContent = own && !s.trades.length ? "Your profit and loss will be charted here once you add a purchase." : !hist ? (histTrouble ? "Price history isn't available right now. Tap Refresh to try again." : "Loading price history") : "Your first purchase was today, so there is nothing to compare yet. The chart starts tomorrow."; return; }
+
+  const W = box.clientWidth, H = box.clientHeight, vs = points.map(p => p.v);
+  let ys = steps(Math.min(...vs, own ? 0 : Infinity), Math.max(...vs, own ? 0 : -Infinity), 4);
+  if (ys.length < 2) ys = [ys[0] - 1, ys[0], ys[0] + 1];
+  const big = Math.max(...ys.map(Math.abs)), dp = ys[1] - ys[0] < 1 ? 2 : (ys[1] - ys[0]) % 1 ? 1 : 0, lab = v => (v < 0 ? "−" : "") + (big >= 1e5 ? fmt(Math.abs(v) / 1000, 0, 1) + "k" : fmt(Math.abs(v), dp));
+  const L = Math.max(...ys.map(v => lab(v).length)) * 7.8 + 12, R = 12, T = 12, B = 28, t0 = ms(points[0].d), t1 = ms(last.d), lo = ys[0], hi = ys.at(-1);
+  const X = d => L + (ms(d) - t0) / (t1 - t0) * (W - L - R), Y = v => T + (hi - v) / (hi - lo) * (H - T - B), z = own ? Y(0) : H - B;
+  const line = points.map((p, i) => (i ? "L" : "M") + X(p.d).toFixed(1) + " " + Y(p.v).toFixed(1)).join(""), area = line + `L${X(last.d)} ${z}L${X(points[0].d)} ${z}Z`;
+  const span = (t1 - t0) / DAY, count = Math.max(2, Math.min(5, Math.floor((W - L) / 100), span + 1 | 0)), form = span > 500 ? { month: "short", year: "numeric" } : { day: "numeric", month: "short" };
+  const ticks = [...new Set(Array.from({ length: count }, (_, i) => iso(new Date(t0 + Math.round(span * i / (count - 1)) * DAY + 12 * 36e5 + new Date().getTimezoneOffset() * 6e4))))];
+  // Everything in this string is a number of ours or a date that isDay() has checked.
+  const half = (id, y, h, c) => `<clipPath id="${id}"><rect x="0" y="${y}" width="${W}" height="${Math.max(0, h)}"/></clipPath><g clip-path="url(#${id})">${own ? `<path d="${area}" fill="${c}" opacity=".13"/>` : ""}<path d="${line}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g>`;
+  const marks = own ? points.filter(p => p.here?.length).map(p => { const x = X(p.d), y = Y(p.v); return p.here.includes("sell") ? `<path d="M${x} ${y - 7}L${x + 7} ${y}L${x} ${y + 7}L${x - 7} ${y}Z" fill="var(--ink)" stroke="var(--bg)" stroke-width="2"/>` : `<circle cx="${x}" cy="${y}" r="4.5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>`; }).join("") : "";
+  const end = own && last.v < 0 ? "var(--down)" : "var(--up)";
+  $("empty").insertAdjacentHTML("beforebegin", `<svg aria-hidden="true">${ys.map(v => `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(${own && v === 0 ? "--soft" : "--line"})"/><text x="${L - 10}" y="${Y(v) + 4}" text-anchor="end">${lab(v)}</text>`).join("")}${ticks.map((d, i) => `<text x="${X(d)}" y="${H - 6}" text-anchor="${i === 0 ? "start" : i === ticks.length - 1 ? "end" : "middle"}">${nice(d, form)}</text>`).join("")}${own ? half("above", 0, z, "var(--up)") + half("below", z, H - z, "var(--down)") : half("above", 0, H, "var(--up)")}${marks}<circle cx="${X(last.d)}" cy="${Y(last.v)}" r="5" fill="${end}" stroke="var(--bg)" stroke-width="2"/><g id="cross" visibility="hidden"><line y1="${T}" y2="${H - B}" stroke="var(--soft)"/><circle r="5" fill="var(--ink)" stroke="var(--bg)" stroke-width="2"/></g></svg>`);
+  geo = { X, Y, W, i: points.length - 1 };
+  box.setAttribute("aria-label", (own ? "Profit or loss" : "Gold price") + ", " + nice(points[0].d) + " to " + nice(last.d) + ". Now " + (own ? signed(last.v) : rm(last.v)) + ". Use the arrow keys to read each day.");
+  $("colname").textContent = own ? "Profit or loss" : "Price, 1 g";
+  const every = Math.ceil(points.length / 60);
+  $("figures").replaceChildren(...points.filter((p, i) => (points.length - 1 - i) % every === 0).reverse().map(p => { const r = node("tr"); r.append(node("td", nice(p.d)), node("td", own ? signed(p.v) : rm(p.v), "r")); return r; }));
+};
+const point = i => {
+  if (!geo) return;
+  geo.i = Math.max(0, Math.min(points.length - 1, i));
+  const p = points[geo.i], x = geo.X(p.d), c = $("cross"), tip = $("tip"), own = view === "pl", v = node("strong", own ? signed(p.v) : rm(p.v), "num");
+  if (own) tone(v, p.v);
+  c.setAttribute("visibility", "visible"); c.firstChild.setAttribute("x1", x); c.firstChild.setAttribute("x2", x); c.lastChild.setAttribute("cx", x); c.lastChild.setAttribute("cy", geo.Y(p.v));
+  tip.replaceChildren(node("span", nice(p.d), "soft"), v, ...(own ? [node("span", fmt(p.g, 0, 4) + " g at " + rm(p.price), "soft")] : [])); tip.hidden = false;
+  tip.style.left = Math.max(0, Math.min(geo.W - tip.offsetWidth, x > geo.W / 2 ? x - tip.offsetWidth - 14 : x + 14)) + "px";
+};
+const leave = () => { $("tip").hidden = true; $("cross")?.setAttribute("visibility", "hidden"); };
+const follow = e => { if (!geo) return; const x = e.clientX - $("plot").getBoundingClientRect().left; let best = 0; points.forEach((p, i) => { if (Math.abs(geo.X(p.d) - x) < Math.abs(geo.X(points[best].d) - x)) best = i; }); point(best); };
+
+const draw = () => {
+  const p = priceNow(), l = ledger(s.trades), any = s.trades.length > 0, un = p ? l.g * p.sell - l.cost : 0, all = un + l.real;
+  $("title").textContent = !any ? "Gold price, 1 gram" : near0(all) ? "Total profit or loss" : all < 0 ? "Total loss" : "Total profit";
+  $("total").textContent = !p ? (busy || !trouble ? "Loading" : "No price") : any ? signed(all) : rm(p.sell);
+  $("meta").textContent = !p || !any ? "" : pctOf(all / l.bought) + " on RM " + fmt(l.bought) + " bought";
+  $("buyname").textContent = s.tng ? "Buy, 1 g" : "World price, 1 g"; $("sellname").textContent = s.tng ? "Sell, 1 g" : "Touch 'n Go";
+  $("buy").textContent = p ? rm(p.buy) : "–"; $("sell").textContent = s.tng ? rm(p.sell) : "Not set";
+  $("source").textContent = trouble + (s.tng ? "Touch 'n Go prices entered " + clock(s.tng.at) + (s.world ? ", moved with the world price as of " + clock(s.world.at) + "." : ".") : s.world ? "As of " + clock(s.world.at) + ". Enter the Touch 'n Go price for a closer figure." : "");
+  $("held").textContent = fmt(l.g, 0, 4) + " g"; $("avg").textContent = l.g ? "Average paid " + rm(l.cost / l.g) + " per gram" : "";
+  $("value").textContent = p ? rm(l.g * p.sell) : "–"; $("cost").textContent = l.g ? "Cost " + rm(l.cost) : "";
+  $("unreal").textContent = p ? signed(un) : "–"; tone($("unreal"), un); $("unrealpct").textContent = p && l.cost ? pctOf(un / l.cost) : "";
+  $("real").textContent = signed(l.real); tone($("real"), l.real); $("sold").textContent = l.soldg ? fmt(l.soldg, 0, 4) + " g sold" : "No sales yet";
+  $("none").hidden = any; $("log").hidden = $("method").hidden = !any; $("undo").hidden = !gone;
+  $("rows").replaceChildren(...inOrder(s.trades).reverse().map(t => {
+    const r = node("tr"), kindCell = node("td"), acts = node("td", null, "acts"), each = t.total / t.g, gain = l.gain.get(t.id), res = node("td", null, "r2"), name = (t.type === "buy" ? "purchase" : "sale") + " of " + fmt(t.g, 0, 4) + " g on " + nice(t.date);
+    kindCell.append(node("span", t.type === "buy" ? "Bought" : "Sold", "tag" + (t.type === "sell" ? " sale" : "")));
+    if (t.type === "sell") { res.textContent = gain == null ? "" : signed(gain); tone(res, gain ?? 0); } else if (p) { const c = p.sell / each - 1; res.textContent = pctOf(c) + " since"; tone(res, c); }
+    const e = node("button", "Edit", "act"), x = node("button", "Remove", "act"); e.type = x.type = "button"; e.setAttribute("aria-label", "Edit " + name); x.setAttribute("aria-label", "Remove " + name);
+    e.onclick = () => openTrade(t);
+    x.onclick = () => { const rest = s.trades.filter(o => o !== t), bad = ledger(rest).bad; if (bad) { $("logerr").textContent = "Remove or edit the sale on " + nice(bad.t.date) + " first. It includes gold from this purchase."; return; } gone = t; $("logerr").textContent = ""; s.trades = rest; store(); draw(); };
+    acts.append(e, x);
+    r.append(kindCell, node("td", nice(t.date), "r2"), node("td", fmt(t.g, 0, 4) + " g"), node("td", rm(each) + " per gram", "r2 per"), node("td", rm(t.total)), res, acts);
+    return r;
+  }));
+  chart();
+};
+
+// Purchase and sale form
+const entry = () => {
+  const m = $("mode").value, a = number("ftotal"), b = number("fprice"), g = number("fgrams");
+  return m === "tg" ? { total: a, g } : m === "pg" ? { total: b * g, g } : { total: a, g: a / b };
+};
+const candidate = () => { const e = entry(); return { id: editing?.id ?? next, type: kind, g: Math.round(e.g * 1e6) / 1e6, total: Math.round(e.total * 100) / 100, date: $("fdate").value }; };
+const form = () => {
+  const m = $("mode").value, sell = kind === "sell", t = candidate(), others = s.trades.filter(o => o !== editing);
+  for (const b of $("kind").children) b.setAttribute("aria-pressed", b.dataset.k === kind);
+  $("ltotal").hidden = m === "pg"; $("lprice").hidden = m === "tg"; $("lgrams").hidden = m === "tp";
+  $("totalname").textContent = sell ? "Total received, RM" : "Total paid, RM";
+  const held = ledger(others).g;
+  $("all").hidden = !sell || m === "tp" || !held; $("all").textContent = "Sell all " + fmt(held, 0, 6) + " g";
+  let text = "The price per gram is worked out for you.";
+  if (pos(t.g) && pos(t.total)) {
+    text = fmt(t.g, 0, 4) + " g for " + rm(t.total) + ", which is " + rm(t.total / t.g) + " per gram.";
+    if (sell && isDay(t.date)) { const l = ledger([...others, t]), v = l.gain.get(t.id); if (v != null) text += " Gain on this sale: " + signed(v) + "."; }
+  }
+  $("calc").textContent = text;
+};
+const openTrade = t => {
+  editing = t ?? null; kind = t?.type ?? "buy";
+  $("tradeh").textContent = t ? "Edit " + (kind === "buy" ? "purchase" : "sale") : "Add purchase or sale";
+  $("mode").value = "tg"; $("fprice").value = ""; $("ftotal").value = t ? String(Math.round(t.total * 100) / 100) : ""; $("fgrams").value = t ? String(t.g) : "";
+  $("fdate").max = today(); $("fdate").value = t?.date ?? today(); $("tradeform").querySelector(".err").textContent = "";
+  form(); $("trade").showModal();
+};
+$("open").onclick = () => openTrade();
+$("kind").onclick = e => { const k = e.target.closest("button")?.dataset.k; if (k) { kind = k; form(); } };
+$("tradeform").addEventListener("input", form);
+$("all").onclick = () => { $("fgrams").value = String(Math.round(ledger(s.trades.filter(o => o !== editing)).g * 1e6) / 1e6); form(); };
+$("tradeform").onsubmit = e => {
+  e.preventDefault();
+  const t = candidate(), err = e.target.querySelector(".err"), say = m => { err.textContent = m; };
+  if (!pos(t.g) || !pos(t.total)) return say("Fill in both amounts as numbers, such as 250 and 0.5.");
+  if (t.total / t.g < 20 || t.total / t.g > 20000) return say("That works out to " + rm(t.total / t.g) + " per gram. Check the amounts.");
+  if (!isDay(t.date) || t.date > today()) return say("Choose a date that isn't in the future.");
+  const list = [...s.trades.filter(o => o !== editing), t], bad = ledger(list).bad;
+  if (bad) return say(bad.t === t ? "You held only " + fmt(bad.held, 0, 4) + " g on that date. Add the earlier purchase first, or change the amount." : "This would leave too little gold for your sale on " + nice(bad.t.date) + ".");
+  if (!editing) next++;
+  if (!s.trades.length) view = "pl";
+  s.trades = list; gone = null; $("logerr").textContent = ""; store(); draw(); $("trade").close();
+};
+// Touch 'n Go price
+$("opentng").onclick = () => { $("tbuy").value = $("tsell").value = ""; $("cleartng").hidden = !s.tng; $("tngform").querySelector(".err").textContent = ""; $("tng").showModal(); };
 $("tngform").onsubmit = e => {
   e.preventDefault();
-  const buy = number("tbuy"), sell = number("tsell"), err = e.target.querySelector(".err");
-  if (!(sell >= 50 && buy <= 20000 && buy >= sell)) { err.textContent = "Enter both prices for 1 gram. The buy price is the higher one."; return; }
-  err.textContent = "";
-  s.tng = { buy, sell, at: Date.now(), rm: s.world?.rm ?? null, from: s.world?.from ?? "" };
-  $("tbuy").value = $("tsell").value = ""; store(); draw(); scrollTo({ top: 0 });
+  const buy = number("tbuy"), sell = number("tsell");
+  if (!(sell >= 50 && buy <= 20000 && buy >= sell)) { e.target.querySelector(".err").textContent = "Enter both prices for 1 gram. The buy price is the higher one."; return; }
+  s.tng = { buy, sell, at: Date.now(), rm: s.world?.rm ?? null, from: s.world?.from ?? "" }; store(); draw(); $("tng").close();
 };
-$("cleartng").onclick = () => { s.tng = null; store(); draw(); };
-$("undo").onclick = () => { if (gone) s.buys.splice(gone.i, 0, gone.b); gone = null; store(); draw(); };
+$("cleartng").onclick = () => { s.tng = null; store(); draw(); $("tng").close(); };
+for (const b of document.querySelectorAll("[data-close]")) b.onclick = () => b.closest("dialog").close();
+
+$("undo").onclick = () => { if (gone) s.trades.push(gone); gone = null; if (ledger(s.trades).bad) s.trades.pop(); store(); draw(); };
 $("save").onclick = () => {
-  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(s, null, 1)], { type: "application/json" }));
+  const a = node("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify({ trades: s.trades, tng: s.tng }, null, 1)], { type: "application/json" }));
   a.download = "gold-profit-" + today() + ".json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 };
 $("load").onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
   try {
-    const d = clean(JSON.parse(await f.text())); if (!d.buys.length) throw 0;
-    if (s.buys.length && !confirm("Replace your " + s.buys.length + " purchases with the " + d.buys.length + " in this file?")) return;
-    s = { ...d, world: s.world ?? d.world }; next = s.buys.length + 1; gone = null; store(); draw(); $("backupmsg").textContent = "Restored " + s.buys.length + (s.buys.length === 1 ? " purchase." : " purchases.");
-  } catch { $("backupmsg").textContent = "That file has no purchases in it."; } finally { e.target.value = ""; }
+    const d = clean(JSON.parse(await f.text())); if (!d.trades.length || ledger(d.trades).bad) throw 0;
+    if (s.trades.length && !confirm("Replace your " + s.trades.length + " records with the " + d.trades.length + " in this file?")) return;
+    s = { ...d, world: s.world }; next = s.trades.length + 1; gone = null; store(); draw(); $("backupmsg").textContent = "Restored. Records in this copy: " + s.trades.length + ".";
+  } catch { $("backupmsg").textContent = "That file isn't a Gold Profit backup."; } finally { e.target.value = ""; }
 };
-$("date").value = today();
-draw(); refresh();
+
+// Chart controls
+$("periods").replaceChildren(...PERIODS.map(([p]) => { const b = node("button", p); b.type = "button"; b.dataset.p = p; return b; }));
+$("periods").onclick = e => { const p = e.target.closest("button")?.dataset.p; if (p) { period = p; chart(); } };
+$("views").onclick = e => { const v = e.target.closest("button")?.dataset.v; if (v) { view = v; chart(); } };
+$("plot").addEventListener("pointermove", follow); $("plot").addEventListener("pointerdown", follow); $("plot").addEventListener("pointerleave", leave); $("plot").addEventListener("blur", leave);
+$("plot").addEventListener("keydown", e => { const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (by && geo) { e.preventDefault(); point(geo.i + ($("tip").hidden ? 0 : by)); } });
+let width = 0;
+const resized = new ResizeObserver(() => { if ($("plot").clientWidth !== width) { width = $("plot").clientWidth; chart(); } });
+if (!s.trades.length) view = "price";
+draw(); resized.observe($("plot")); refresh();
+$("refresh").onclick = () => { if (histTrouble) hist = null; refresh(); };
 setInterval(() => { if (!document.hidden) refresh(); }, 60000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
 }
