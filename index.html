@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gold Profit</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#024e6e">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#a5ddfe,#012a3e);--ink:light-dark(#012333,#e5f4fe);--soft:light-dark(#204e66,#a5c0cf);--box:light-dark(#d3eefe,#003a54);--line:light-dark(#5e8da7,#587787);--accent:light-dark(#024e6e,#85d2fe);--on:light-dark(#fff,#012a3e);--track:light-dark(#83b6d3,#3a5d6e)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Roboto,system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:20px 16px 48px}
+h1,h2,p{margin:0}h1{font-size:17px;font-weight:500;color:var(--soft)}h2{font-size:18px;margin-bottom:12px}
+.top,.row,.pair{display:flex;gap:12px;align-items:center}.top{justify-content:space-between}
+#total{font-size:48px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.soft{color:var(--soft);font-size:14px}
+.lane{position:relative;height:36px;margin:16px 18px 2px}
+.lane i{position:absolute;top:12px;height:12px;left:-18px;right:-18px;border-radius:6px;background:var(--track)}
+.lane u{position:absolute;left:50%;top:4px;width:6px;height:28px;margin-left:-3px;border-radius:3px;background:var(--ink)}
+.lane b{position:absolute;top:0;width:36px;height:36px;margin-left:-18px;border-radius:50%;background:var(--accent);border:8px solid var(--accent);box-shadow:inset 0 0 0 3px var(--on)}
+.ends{display:flex;justify-content:space-between}
+section{background:var(--box);border-radius:16px;padding:16px;margin-top:16px}
+.pair>*{flex:1}.pair strong{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+label{display:block;font-size:14px;color:var(--soft)}
+input,select{width:100%;height:48px;margin-top:4px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+button,.file{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:22px;background:none;color:var(--ink);font:500 15px Roboto,system-ui,sans-serif;cursor:pointer}
+.main{width:100%;min-height:48px;margin-top:12px;border:0;background:var(--accent);color:var(--on)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+form .err{font-weight:600;min-height:0}form .err:not(:empty){margin-top:10px}
+ul{list-style:none;margin:0;padding:0}li{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--track)}li:first-child{border:0}
+li div{flex:1}li strong{font-variant-numeric:tabular-nums}li button{padding:0;width:44px;border:0;font-size:22px}
+.file{display:inline-flex;align-items:center;margin:0}.file:focus-within{outline:3px solid var(--accent)}.file input{position:absolute;opacity:0;width:1px;height:1px}
+#undo{margin-top:12px}[hidden]{display:none!important}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><h1 id="title">Gold price</h1><button id="refresh" type="button">Refresh</button></div>
+  <p id="total">Loading</p>
+  <p class="soft" id="meta"></p>
+  <div id="road"><div class="lane"><i></i><u></u><b id="coin"></b></div><div class="ends soft"><span>Loss</span><span id="avg"></span><span>Profit</span></div></div>
+  <p class="soft" id="status" role="status"></p>
+
+  <section>
+    <h2>Price for 1 gram</h2>
+    <div class="pair"><p class="soft"><span id="buyname">Buy</span><strong id="buy">–</strong></p><p class="soft"><span id="sellname">Sell</span><strong id="sell">–</strong></p></div>
+    <p class="soft" id="source" style="margin-top:8px"></p>
+  </section>
+
+  <section>
+    <h2>Add a purchase</h2>
+    <form id="addform" novalidate>
+      <div class="pair"><label>I bought by<select id="mode"><option value="g">Grams</option><option value="rm">RM amount</option></select></label><label><span id="amountname">Grams</span><input id="amount" inputmode="decimal" autocomplete="off" placeholder="2"></label></div>
+      <div class="pair" style="margin-top:12px"><label>Price per gram, RM<input id="price" inputmode="decimal" autocomplete="off" placeholder="480"></label><label>Date<input id="date" type="date"></label></div>
+      <p class="err" role="alert"></p>
+      <button class="main">Add purchase</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>My purchases</h2>
+    <p class="soft" id="none">Nothing added yet.</p>
+    <div class="pair" id="sums"><p class="soft">Gold<strong id="grams"></strong></p><p class="soft">Paid<strong id="paid"></strong></p><p class="soft">Worth<strong id="worth"></strong></p></div>
+    <ul id="list"></ul>
+    <button id="undo" type="button" hidden>Undo remove</button>
+  </section>
+
+  <section>
+    <h2>Touch 'n Go price now</h2>
+    <p class="soft" style="margin-bottom:12px">Copy both prices from e-Mas in your eWallet. They then move with the world gold price until you enter them again.</p>
+    <form id="tngform" novalidate>
+      <div class="pair"><label>Buy, RM<input id="tbuy" inputmode="decimal" autocomplete="off" placeholder="482"></label><label>Sell, RM<input id="tsell" inputmode="decimal" autocomplete="off" placeholder="470"></label></div>
+      <p class="err" role="alert"></p>
+      <button class="main">Save prices</button>
+    </form>
+    <button id="cleartng" type="button" style="margin-top:12px" hidden>Use world price only</button>
+  </section>
+
+  <section>
+    <h2>Backup</h2>
+    <p class="soft">Your purchases are stored only in this browser. Save a copy so you can restore them.</p>
+    <div class="tools"><button id="save" type="button">Save a copy</button><label class="file" style="color:inherit">Restore a copy<input id="load" type="file" accept=".json,application/json"></label></div>
+    <p class="soft" id="backupmsg" role="status" style="margin-top:8px"></p>
+  </section>
+  <p class="soft" style="margin-top:16px">World price from <a href="https://xaus.com" style="color:inherit">xaus.com</a>, or AGUM as a backup. Estimates only.</p>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id), KEY = "gold-profit-v1";
+const WORLD = "https://xaus.com/api/v1/spot?currency=MYR&unit=gram&compact=1", BACKUP = "https://price-api.agumgroup.com/api/prices/MYR";
+const fmt = (v, a = 2, b = a) => v.toLocaleString("en-MY", { minimumFractionDigits: a, maximumFractionDigits: b });
+const signed = v => (v < 0 ? "−" : "+") + fmt(Math.abs(v));
+const when = t => new Date(t).toLocaleString("en-MY", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+const today = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, "0")).join("-"); };
+const number = id => { const t = $(id).value.replace(/,(?=\d{3}(\D|$))/g, "").replace(/^\s*rm/i, "").trim(); return /^(\d+\.?\d*|\.\d+)$/.test(t) ? Number(t) : NaN; };
+const pos = v => Number.isFinite(v) && v > 0;
+
+// Take only what has the right form, from storage and from a backup file alike.
+const clean = d => ({
+  buys: (Array.isArray(d?.buys) ? d.buys : []).filter(b => b && pos(b.g) && pos(b.p)).map((b, i) => ({ id: i + 1, g: b.g, p: b.p, date: /^\d{4}-\d\d-\d\d$/.test(b.date) ? b.date : "" })),
+  tng: d?.tng && pos(d.tng.buy) && pos(d.tng.sell) && pos(d.tng.at) ? { buy: d.tng.buy, sell: d.tng.sell, at: d.tng.at, rm: pos(d.tng.rm) ? d.tng.rm : null, from: String(d.tng.from ?? "") } : null,
+  world: d?.world && pos(d.world.rm) && pos(d.world.at) ? { rm: d.world.rm, at: d.world.at, from: String(d.world.from) } : null,
+});
+let s, gone = null, busy = false;
+try { s = clean(JSON.parse(localStorage.getItem(KEY))); } catch { s = clean(null); }
+let next = s.buys.length + 1;
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { $("backupmsg").textContent = "This browser isn't saving data. Turn off private browsing."; } };
+
+const priceNow = () => {
+  if (!s.tng) return s.world ? { buy: s.world.rm, sell: s.world.rm } : null;
+  // The two services differ a little, so a typed price moves only with the service it was typed against.
+  const by = s.world && s.tng.rm && s.tng.from === s.world.from ? s.world.rm / s.tng.rm : 1;
+  return { buy: s.tng.buy * by, sell: s.tng.sell * by };
+};
+
+const draw = () => {
+  const p = priceNow(), own = s.buys.length > 0, g = s.buys.reduce((t, b) => t + b.g, 0), paid = s.buys.reduce((t, b) => t + b.g * b.p, 0);
+  const gain = p ? g * p.sell - paid : 0, pct = own ? gain / paid : 0, name = !s.tng ? "world price" : "Touch 'n Go price";
+  $("title").textContent = own && p ? (gain < 0 ? "Gold loss" : "Gold profit") : "Gold price, 1 gram";
+  $("total").textContent = !p ? (busy ? "Loading" : "No price") : "RM " + fmt(own ? Math.abs(gain) : p.sell);
+  $("meta").textContent = !p ? "" : own ? signed(pct * 100) + "% at the " + name : "At the " + name;
+  $("road").hidden = !own || !p;
+  $("coin").style.left = 50 + (pct / Math.max(0.1, Math.abs(pct) * 1.25)) * 50 + "%";
+  $("avg").textContent = own ? "Paid " + fmt(paid / g) : "";
+  $("buyname").textContent = s.tng ? "Buy" : "World price"; $("sellname").textContent = s.tng ? "Sell" : "Touch 'n Go";
+  $("buy").textContent = p ? fmt(p.buy) : "–"; $("sell").textContent = s.tng ? fmt(p.sell) : "Not set";
+  $("source").textContent = [s.tng ? "Touch 'n Go prices entered " + when(s.tng.at) + ", moved with the world price since." : "", s.world ? "World price RM " + fmt(s.world.rm) + ", " + when(s.world.at) + "." : ""].filter(Boolean).join(" ");
+  $("cleartng").hidden = !s.tng;
+  $("none").hidden = own; $("sums").hidden = !own;
+  $("grams").textContent = fmt(g, 0, 4) + " g"; $("paid").textContent = fmt(paid); $("worth").textContent = p ? fmt(g * p.sell) : "–";
+  $("undo").hidden = !gone;
+  $("list").replaceChildren(...s.buys.map(b => {
+    const li = document.createElement("li"), box = document.createElement("div"), a = document.createElement("div"), d = document.createElement("div"), v = document.createElement("strong"), x = document.createElement("button");
+    a.textContent = fmt(b.g, 0, 4) + " g at RM " + fmt(b.p);
+    d.className = "soft"; d.textContent = b.date ? new Date(b.date + "T12:00").toLocaleDateString("en-MY", { day: "numeric", month: "short", year: "numeric" }) : "";
+    v.textContent = p ? signed(b.g * (p.sell - b.p)) : "";
+    x.type = "button"; x.textContent = "×"; x.setAttribute("aria-label", "Remove " + a.textContent);
+    x.onclick = () => { gone = { i: s.buys.indexOf(b), b }; s.buys = s.buys.filter(o => o !== b); store(); draw(); };
+    box.append(a, d); li.append(box, v, x); return li;
+  }));
+};
+
+const json = async url => { const r = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(12000) }); if (!r.ok) throw new Error(r.status); return r.json(); };
+// A gram costs hundreds of ringgit and an ounce over ten thousand, so the limit keeps an ounce price out.
+const perGram = v => { if (!(v > 100 && v < 3000)) throw new Error("odd price"); return v; };
+const spot = async () => {
+  const j = await json(WORLD), x = j.xau, at = Date.parse(j.price_as_of);
+  if (x?.currency !== "MYR" || x.unit !== "gram" || j.data_state?.status === "unavailable") throw new Error("no price");
+  return { rm: perGram(Number(x.price)), from: "xaus", at: at > 0 ? at : Date.now() };
+};
+const spare = async () => {
+  const g = (await json(BACKUP)).data?.find(d => d.metal === "gold" && d.unit === "gram" && d.currency === "MYR");
+  return { rm: perGram((Number(g?.weBuy) + Number(g?.weSell)) / 2), from: "agum", at: Date.now() };
+};
+const refresh = async () => {
+  if (busy) return;
+  busy = true; $("refresh").disabled = true; $("status").textContent = "Checking the price"; if (!s.world) draw();
+  try {
+    let w; try { w = await spot(); } catch { w = await spare(); }
+    s.world = w; if (s.tng && !s.tng.rm) Object.assign(s.tng, { rm: w.rm, from: w.from });
+    store(); $("status").textContent = "";
+  } catch { $("status").textContent = s.world ? "Couldn't get a new price. Showing the last one." : "Couldn't get the world price. You can still enter the Touch 'n Go price below."; }
+  busy = false; $("refresh").disabled = false; draw();
+};
+
+$("refresh").onclick = refresh;
+$("mode").onchange = () => { const rm = $("mode").value === "rm"; $("amountname").textContent = rm ? "RM spent" : "Grams"; $("amount").placeholder = rm ? "100" : "2"; };
+$("addform").onsubmit = e => {
+  e.preventDefault();
+  const n = number("amount"), p = number("price"), err = e.target.querySelector(".err");
+  if (!pos(n)) { err.textContent = "Enter how much you bought, as a number."; $("amount").focus(); return; }
+  if (!(p >= 50 && p <= 20000)) { err.textContent = "Enter the price of 1 gram in RM, such as 480."; $("price").focus(); return; }
+  err.textContent = "";
+  s.buys.unshift({ id: next++, g: Math.round(($("mode").value === "rm" ? n / p : n) * 1e6) / 1e6, p, date: $("date").value });
+  gone = null; $("amount").value = $("price").value = ""; store(); draw();
+};
+$("tngform").onsubmit = e => {
+  e.preventDefault();
+  const buy = number("tbuy"), sell = number("tsell"), err = e.target.querySelector(".err");
+  if (!(sell >= 50 && buy <= 20000 && buy >= sell)) { err.textContent = "Enter both prices for 1 gram. The buy price is the higher one."; return; }
+  err.textContent = "";
+  s.tng = { buy, sell, at: Date.now(), rm: s.world?.rm ?? null, from: s.world?.from ?? "" };
+  $("tbuy").value = $("tsell").value = ""; store(); draw(); scrollTo({ top: 0 });
+};
+$("cleartng").onclick = () => { s.tng = null; store(); draw(); };
+$("undo").onclick = () => { if (gone) s.buys.splice(gone.i, 0, gone.b); gone = null; store(); draw(); };
+$("save").onclick = () => {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(s, null, 1)], { type: "application/json" }));
+  a.download = "gold-profit-" + today() + ".json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+};
+$("load").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const d = clean(JSON.parse(await f.text())); if (!d.buys.length) throw 0;
+    if (s.buys.length && !confirm("Replace your " + s.buys.length + " purchases with the " + d.buys.length + " in this file?")) return;
+    s = { ...d, world: s.world ?? d.world }; next = s.buys.length + 1; gone = null; store(); draw(); $("backupmsg").textContent = "Restored " + s.buys.length + (s.buys.length === 1 ? " purchase." : " purchases.");
+  } catch { $("backupmsg").textContent = "That file has no purchases in it."; } finally { e.target.value = ""; }
+};
+$("date").value = today();
+draw(); refresh();
+setInterval(() => { if (!document.hidden) refresh(); }, 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+}
+</script>
+</body>
+</html>
